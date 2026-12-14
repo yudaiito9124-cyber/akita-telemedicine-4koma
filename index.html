@@ -20,6 +20,8 @@ header p{margin:4px 0 0;color:var(--sub);font-size:13px}
 .stage h2 small{display:block;font-size:12px;font-weight:normal;color:var(--sub);margin-top:2px;height:1.5em;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player{grid-area:player;position:relative;aspect-ratio:16/9;width:min(100%,calc(30vh*16/9));background:#000;border-radius:10px;overflow:hidden}
 .player iframe,.player #yt{position:absolute;inset:0;width:100%;height:100%}
+#unmute{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:2;background:var(--accent);color:#fff;border:none;font-weight:bold;font-size:14px;padding:9px 18px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap}
+#unmute[hidden]{display:none}
 .comic{grid-area:comic;text-align:center;min-height:0}
 .comic img{display:block;margin:0 auto;cursor:pointer;height:calc(100vh - var(--hh) - 24px - 22px);width:auto;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
 .ctrl{grid-area:ctrl;display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0}
@@ -116,7 +118,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <div class="layout">
   <section class="stage">
     <h2 id="st"></h2>
-        <div class="player" id="pl"><div id="yt"></div></div>
+        <div class="player" id="pl"><div id="yt"></div><button id="unmute" hidden>🔇 タップで音声をオン</button></div>
     <div class="ctrl">
       <button id="prev">◀ 前の回</button>
       <button id="auto" class="on">連続再生：ON</button>
@@ -228,12 +230,31 @@ render(); show(start,false); first=false;
 const s = document.createElement("script");
 s.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(s);
+// ページを開いたら自動で再生する。
+// ブラウザは「まだ一度も操作していないページでの音声付き自動再生」を止めることが多い（Chrome・Safari の自動再生ポリシー）。
+// そこでまず音声付きで再生を試し、止められたらミュートで再生を始めて「音声をオン」ボタンを出す。
+// ページ上のどこかを最初にタップ／クリック／キー操作した時点で、自動的にミュートを解除する。
+let mutedStart = false;
+function autoStart(){
+  player.playVideo();
+  setTimeout(()=>{
+    const st = player.getPlayerState();
+    if(st===YT.PlayerState.PLAYING || st===YT.PlayerState.BUFFERING) return;  // 音声付きで再生できた
+    mutedStart = true; player.mute(); player.playVideo(); $("unmute").hidden = false;
+  }, 1500);
+}
+function unmute(){
+  if(!mutedStart || !ready) return;
+  mutedStart = false; player.unMute(); $("unmute").hidden = true;
+  const st = player.getPlayerState(); if(st!==YT.PlayerState.PLAYING && st!==YT.PlayerState.BUFFERING) player.playVideo();
+}
+["pointerdown","keydown"].forEach(t=>document.addEventListener(t, unmute, {capture:true}));
 window.onYouTubeIframeAPIReady = ()=>{
   player = new YT.Player("yt",{
     videoId: EPS[cur].vid,
     playerVars:{rel:0,playsinline:1},
     events:{
-      onReady:()=>{ready=true;},
+      onReady:()=>{ ready=true; autoStart(); },
       onStateChange:e=>{ if(e.data===YT.PlayerState.ENDED && auto) show(cur+1); },
       onError:()=>{ if(auto) setTimeout(()=>show(cur+1),1500); }
     }
