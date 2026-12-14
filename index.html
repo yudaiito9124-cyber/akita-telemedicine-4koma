@@ -9,42 +9,73 @@
 *{box-sizing:border-box}
 body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
 header{padding:16px 20px;border-bottom:1px solid var(--line);background:#fff}
-header h1{margin:0;font-size:20px}
+/* タイトルは1行のまま、置き場所の幅に合わせて最大28pxまで大きくする（全角約18.6文字分の幅） */
+header h1{margin:0;font-size:clamp(20px,2.2vw,28px);font-size:min(28px,100cqi/18.8);white-space:nowrap;line-height:1.3}
 header p{margin:4px 0 0;color:var(--sub);font-size:13px}
 :root{--hh:64px}
-.layout{display:grid;gap:10px 20px;padding:12px 20px;margin:0 auto;justify-content:center;grid-template-columns:auto minmax(340px,440px);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"comic info" "comic player" "comic ctrl" "comic list";height:calc(100vh - var(--hh));overflow:hidden}
+.layout{display:grid;gap:10px 20px;padding:12px 20px;margin:0 auto;justify-content:center;grid-template-columns:auto minmax(340px,440px);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"comic info" "comic player" "comic ctrl" "comic chars" "comic list";height:calc(100vh - var(--hh));overflow:hidden}
 .stage{display:contents}
 .stage h2{grid-area:info;font-size:16px;margin:0}
 .stage h2 .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;height:2.7em}
 .stage h2 small{display:block;font-size:12px;font-weight:normal;color:var(--sub);margin-top:2px;height:1.5em;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player{grid-area:player;position:relative;aspect-ratio:16/9;width:min(100%,calc(30vh*16/9));background:#000;border-radius:10px;overflow:hidden}
 .player iframe,.player #yt{position:absolute;inset:0;width:100%;height:100%}
-.player.audio{aspect-ratio:auto;height:60px;width:100%}
 .comic{grid-area:comic;text-align:center;min-height:0}
-.comic img{height:calc(100vh - var(--hh) - 24px);width:auto;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
-.ctrl{grid-area:ctrl;display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.comic img{display:block;margin:0 auto;height:calc(100vh - var(--hh) - 24px - 22px);width:auto;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}
+.ctrl{grid-area:ctrl;display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0}
 button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;align-content:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:4px;display:flex;align-items:center;gap:8px;min-width:0}
 .card.cur{outline:3px solid var(--accent);background:#fff4ec}
-.card img{display:block;flex:none;width:46px;height:58px;border-radius:5px;object-fit:cover;object-position:top;background:#eee}
+.card img{display:block;flex:none;width:46px;height:58px;border-radius:5px;object-fit:cover;background:#eee}
 .card .t{padding:0;min-width:0;flex:1}
 .card .n{font-size:11px;color:var(--accent);font-weight:bold}
 .card .ti{font-size:12px;font-weight:bold;margin-top:1px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .listwrap{grid-area:list;min-height:140px;overflow-y:auto;padding:2px;position:relative}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;container-type:inline-size}
+header .logolink{flex:none;display:block}
+header .logo{height:56px;width:auto;flex:none;display:block}
+header .htxt{flex:1;min-width:0;container-type:inline-size;text-align:center}
+/* 幅が1000px以下では、ロゴ（左揃え・大きく）とタイトルの2段組にして、タイトルが折り返さないようにする。リンクは右揃え */
+@media(max-width:1000px){
+  header{flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px}
+  /* ロゴの幅はタイトルの文字サイズの11倍にする。ロゴ内の一番大きい文字（医療DXセンター）は
+     ロゴ幅の約7.6%なので、タイトルの約84%の大きさになり、常にタイトルの方が大きく見える */
+  header .logolink{align-self:flex-start;display:block;width:min(100%,420px);width:calc(min(28px,100cqi/18.8)*11)}
+  header .logo{height:auto;width:100%}
+  header .htxt{flex:none;width:100%}
+  header h1{font-size:min(28px,4.6vw);font-size:min(28px,100cqi/18.8)}
+  .links{justify-content:flex-end}
+}
+/* 901〜1000pxは漫画を画面の高さいっぱいに出すPC表示なので、ロゴを少し控えめにして漫画の高さを確保する */
+@media(min-width:901px) and (max-width:1000px){header .logolink{width:300px}}
+footer{margin-top:24px;padding:20px 16px 24px;background:#fff;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--ink);line-height:1.7}
+footer .namesub{font-size:12px;color:var(--sub)}
+footer .name{font-weight:bold;font-size:15px}
+footer .address{font-size:12px;color:var(--sub);margin-top:6px}
+footer .address a{color:inherit}
+footer .copyright{font-size:11px;color:var(--sub);margin:10px 0 0}
+footer .sp{display:none}
+@media(max-width:700px){footer .sp{display:inline}footer .pc{display:none}}
+/* 画像を右クリック・長押し・ドラッグで保存しにくくする */
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 dialog{border:none;border-radius:14px;padding:0;max-width:760px;width:94vw;max-height:90vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
 .dlg-h h2{margin:0;font-size:17px}
-#chbtn{display:flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:none;font-weight:bold;font-size:15px;padding:7px 18px 7px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(232,116,59,.4)}
+.chbox{container-type:inline-size;grid-area:chars;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links{gap:16px}
+.links a{font-size:14px;font-weight:bold;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.links a:hover{text-decoration:none}
+#chbtn{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;font-weight:bold;font-size:13px;padding:3px 14px 3px 4px;border-radius:999px}
 #chbtn:hover{filter:brightness(1.07)}
-.avs{display:flex}.avs img{width:36px;height:36px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#fff}.avs img+img{margin-left:-10px}
-.cast{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;height:30px;margin-top:4px;align-items:center;font-size:11px;font-weight:normal;color:var(--sub)}
-.cast button{display:flex;align-items:center;gap:4px;padding:2px 9px 2px 2px;border-radius:999px;font-size:12px}
-.cast img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.avs{display:flex}.avs img{width:28px;height:28px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#fff}.avs img+img{margin-left:-10px}
+.cast{display:flex;gap:4px;flex-wrap:nowrap;min-width:0;align-items:center;font-size:11px;font-weight:normal;color:var(--sub)}
+.cast button{display:flex;align-items:center;padding:2px;border-radius:50%;flex:none}
+.cast img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .ch .hd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .ch .hd img{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);object-fit:cover;flex:none}
 .ch.hl{outline:3px solid var(--accent)}
@@ -56,18 +87,26 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ch .sy{font-size:12px;display:inline-block;background:var(--bg);border-radius:12px;padding:2px 10px;margin-bottom:6px}
 .ch img{display:block;width:100%;border-radius:6px}
 .ex{display:flex;font-size:10px;color:var(--sub);text-align:center}.ex span{flex:1}
+.disc{font-size:11px;color:var(--sub);text-align:center;margin:4px 0 0;line-height:18px}
 .note{font-size:11px;color:var(--sub);text-align:center;margin:0}
 @media(max-height:760px) and (min-width:901px){.stage h2{font-size:14px}.stage h2 small{visibility:hidden;height:0;margin:0}.layout{gap:8px 20px}}
-@media(max-width:900px){.player{width:100%}.layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"info" "player" "ctrl" "comic" "list";height:auto;overflow:visible}.comic img{height:auto;max-height:none}.listwrap{max-height:70vh}}
+/* キャラ欄が狭いときは、キャラ一覧ボタンの顔を縮め、さらに狭ければ消して1段を保つ */
+@container (max-width:420px){.avs img{width:20px;height:20px;border-width:1.5px}.avs img+img{margin-left:-8px}#chbtn{gap:6px;padding:3px 12px 3px 4px}}
+@container (max-width:350px){.avs{display:none}#chbtn{padding:6px 12px}}
+@media(max-width:900px){.player{width:100%}.layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"info" "comic" "ctrl" "player" "chars" "list";height:auto;overflow:visible}.comic img{height:auto;max-height:none}.listwrap{max-height:70vh}}
 </style>
 </head>
 <body>
 <header>
-  <div>
+  <a class="logolink" href="https://vss19.med.akita-u.ac.jp/~autelm/" target="_blank" rel="noopener"><img class="logo" src="logo.avif" alt="秋田大学医学部附属病院 医療DXセンター 遠隔医療推進部門"></a>
+  <div class="htxt">
     <h1>秋田遠隔医療ナビ　4コマ漫画ギャラリー</h1>
-    <p>タイトルか漫画をタップすると、その回のラジオ（YouTube）が再生されます。全52回。</p>
+    <p>ラジオの過去の放送回を聞くことができます。</p>
   </div>
-  <button id="chbtn"><span class="avs" id="avs"></span>キャラクター紹介を見る</button>
+  <nav class="links">
+    <a href="https://radiko.jp/r_seasons/10029394" target="_blank" rel="noopener">radikoで聴く</a>
+    <a href="https://www.youtube.com/watch?v=zspDJ6xQ6lA&amp;list=PLWTtK3U1XWPbdTaJaGN1kPV9XqVQM5ueR" target="_blank" rel="noopener">YouTube再生リスト</a>
+  </nav>
 </header>
 <dialog id="chdlg">
   <div class="dlg-h"><h2>キャラクター紹介</h2><button id="chclose">閉じる</button></div>
@@ -80,24 +119,40 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <div class="player" id="pl"><div id="yt"></div></div>
     <div class="ctrl">
       <button id="prev">◀ 前の回</button>
-      <button id="next">次の回 ▶</button>
       <button id="auto" class="on">連続再生：ON</button>
-      <button id="aud">音声のみ：OFF</button>
+      <button id="next">次の回 ▶</button>
     </div>
-    <div class="comic"><img id="ci" alt=""></div>
+    <div class="chbox">
+      <div class="cast" id="cast"></div>
+      <button id="chbtn" title="キャラクター紹介を見る"><span class="avs" id="avs"></span>キャラ一覧</button>
+    </div>
+    <div class="comic"><img id="ci" alt=""><p class="disc">4コマ漫画は生成AIによるものであり、必ずしも正確な内容ではないことをご了承ください。</p></div>
   </section>
   <div class="listwrap" id="lw"><section class="grid" id="grid"></section></div>
 </div>
+<footer>
+  <div class="namesub">秋田大学医学部附属病院</div>
+  <div class="name">医療DXセンター 遠隔医療推進部門</div>
+  <div class="address">〒010-8543 秋田県秋田市広面字蓮沼44-2<span class="pc">｜</span><br class="sp">018-801-7179<br class="sp"><span class="pc">｜</span>営業時間 8:30～17:00（土日祝日･年末年始を除く）<br class="sp"><span class="pc">｜</span><a href="mailto:enkakuiryo@jimu.akita-u.ac.jp">enkakuiryo@jimu.akita-u.ac.jp</a></div>
+  <p class="copyright">&copy;2026 Akita University Hospital Medical DX Center Division of Telemedical Promotion</p>
+</footer>
 <script>
 const EPS = [{"n": 1, "vid": "zspDJ6xQ6lA", "sub": "遠隔医療の概要と秋田県における導入の必要性", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "バスより早い診察", "img": true, "cast": [3, 5, 0]}, {"n": 2, "vid": "GQJNrmuQ_T8", "sub": "移動診療車「医療MaaS」の仕組みと運用モデル", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "よそ行きで行ったのに", "img": true, "cast": [3, 1, 0]}, {"n": 3, "vid": "2ut0vHvqmfc", "sub": "オンライン診療と医療MaaSの機能的相違と活用区分", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "今日の受診、どっち？", "img": true, "cast": [3, 5, 0]}, {"n": 4, "vid": "qWkDvc-wcp0", "sub": "医療MaaSを活用した地域住民向け健康相談の取り組み", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "相談だけでもいいの？", "img": true, "cast": [3, 1, 0]}, {"n": 5, "vid": "4AaGNZt2qjs", "sub": "【学長の想い】秋田大学が推進する遠隔医療の目的と展望", "guest": "南谷 佳弘 氏(秋田大学 学長)", "title": "移動スーパーの隣に？", "img": true, "cast": [3, 1]}, {"n": 6, "vid": "Ryod0ANMwYg", "sub": "オンライン診療の利点と地域における支援体制の構築", "guest": "岡﨑　光洋氏(秋田大学病院 医療DXセンター)", "title": "横文字は苦手だけど", "img": true, "cast": [3, 1, 0]}, {"n": 7, "vid": "iH3IT4VTD8k", "sub": "オンライン服薬指導の概要と電子処方箋の活用", "guest": "岡﨑　光洋氏(秋田大学病院 医療DXセンター)", "title": "パジャマのままで", "img": true, "cast": [5, 1]}, {"n": 8, "vid": "Sb5SFuZONZM", "sub": "医療MaaS 2号車の導入計画と次世代医療従事者の育成", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "研修医、地域へ行く！", "img": true, "cast": [2, 0, 3]}, {"n": 9, "vid": "qNZq2MguPOg", "sub": "PHR（個人健康記録）と遠隔医療システムの連携", "guest": "岡﨑　光洋氏(秋田大学病院 医療DXセンター)", "title": "手帳を忘れた朝", "img": true, "cast": [3, 0]}, {"n": 10, "vid": "papSmhPTze8", "sub": "医療MaaSにおける下肢静脈瘤の超音波検査と診断事例", "guest": "五十嵐　至先生(心臓血管外科)", "title": "年のせいだと思ってた", "img": true, "cast": [3, 1, 0]}, {"n": 11, "vid": "Nxv2Z_Dk8PI", "sub": "医療MaaSにおける診療看護師（NP）の役割：循環器領域", "guest": "工藤 尚也氏(診療看護師⧸NP)", "title": "帰り際のひとこと", "img": true, "cast": [3, 1, 0]}, {"n": 12, "vid": "iC25Hf7al5c", "sub": "救急・診療看護師から見た遠隔診療の有用性と患者評価", "guest": "佐藤 大祐氏(診療看護師⧸NP)", "title": "おらは大丈夫！…本当？", "img": true, "cast": [3, 1]}, {"n": 13, "vid": "zGGPAZYuJg8", "sub": "移動診療車における臨床検査技師と遠隔超音波検査", "guest": "髙橋　智映氏(臨床検査技師)", "title": "靴がきつい朝", "img": true, "cast": [3, 1, 0]}, {"n": 14, "vid": "0mDqrwTCn6E", "sub": "【実車紹介Vol.1】医療MaaS車両の仕様と内装デザイン", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "オレンジの大きな車", "img": true, "cast": [6, 5, 1]}, {"n": 15, "vid": "oHN5o9ktxAA", "sub": "【実車紹介Vol.2】車載医療機器の概要と心電図検査", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "小さな箱のすごい力", "img": true, "cast": [6, 2, 1]}, {"n": 16, "vid": "XarUYIebWiw", "sub": "【実車紹介Vol.3】遠隔対話システムと超音波検査機器", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "画面の向こうと目が合う", "img": true, "cast": [5, 1, 0]}, {"n": 17, "vid": "vuGJlM1QuKk", "sub": "【実車紹介Vol.4】医療MaaSの全県展開と今後の展望", "guest": "山本 浩史氏(秋田大学 医療DXセンター)", "title": "申込方法どれにする？", "img": true, "cast": [4, 5, 1]}, {"n": 18, "vid": "qAiSOhcoflU", "sub": "産婦人科領域における医療MaaS活用と遠隔妊婦検診", "guest": "小寺 傭兵氏 (秋田大学医学部附属病院 産婦人科)", "title": "2時間かかる健診が…", "img": true, "cast": [4, 1, 0]}, {"n": 19, "vid": "6OXlWPo1CPw", "sub": "診療看護視点から見た医療MaaSの有用性と検査機能", "guest": "安藤 秀明氏 (秋田大学大学院 医学系研究科 看護学講座)", "title": "ひとりじゃない診察室", "img": true, "cast": [2, 1, 0]}, {"n": 20, "vid": "NxAlblleoME", "sub": "オンライン服薬指導の運用フローと感染症対策", "guest": "平沢 一氏 (秋田県薬剤師会)", "title": "待合室のドキドキ", "img": true, "cast": [4, 1]}, {"n": 21, "vid": "QioPqGBw3iE", "sub": "電子処方箋の導入メリットとオンライン診療との連携", "guest": "平沢 一氏 (秋田県薬剤師会)", "title": "紙の処方箋がない！？", "img": true, "cast": [5, 1]}, {"n": 22, "vid": "viiWUkCu6D4", "sub": "マイナ保険証の活用と遠隔医療における薬剤データの共有", "guest": "平沢 一氏 (秋田県薬剤師会)", "title": "何の薬だっけ？", "img": true, "cast": [3, 0]}, {"n": 23, "vid": "GvY3VjgWiCQ", "sub": "かかりつけ医とのオンライン診療と対面診療の使い分け", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "受付で聞いてみよう！", "img": true, "cast": [3, 1]}, {"n": 24, "vid": "hJUqRNgqN34", "sub": "医療MaaS診療の流れと地域連携", "guest": "山岡氏 (秋田大学 医療DXセンター)", "title": "前日のやさしい電話", "img": true, "cast": [4, 1, 2]}, {"n": 25, "vid": "DTdKzqpdzl4", "sub": "公民館を活用した地域密着型オンライン診療の実証", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "歩いて行ける公民館", "img": true, "cast": [3, 0]}, {"n": 26, "vid": "sX4TAqaf2Ss", "sub": "愛知「医療モビリティ博」への出展と全国への発信", "guest": "山本 浩史氏 (秋田大学 医療DXセンター)", "title": "全国から注目！医療の車", "img": true, "cast": [6, 2, 1]}, {"n": 27, "vid": "W0FYYt7Z10s", "sub": "秋田市外(男鹿市北浦)への展開と遠隔健康相談", "guest": "山本 浩史氏 (秋田大学 医療DXセンター)", "title": "漁の合間にひと相談", "img": true, "cast": [3, 1, 0]}, {"n": 28, "vid": "KXAlh3Q2EN0", "sub": "秋田県総合防災訓練への参加と医療MaaSの災害活用", "guest": "山本 浩史氏 (秋田大学 医療DXセンター)", "title": "訓練なのに本気です", "img": true, "cast": [3, 1, 2]}, {"n": 29, "vid": "ECVxNTvDYJA", "sub": "愛知「医療モビリティ博」での反響と地域医療の共通課題", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "救急車に負けない人気", "img": true, "cast": [2, 1, 6]}, {"n": 30, "vid": "5yTFPi08AWk", "sub": "秋田県総合防災訓練における遠隔診療の実践と県民の反応", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "普段も、もしもの時も", "img": true, "cast": [6, 1, 0]}, {"n": 31, "vid": "b0kgjdDuH2k", "sub": "由利本荘市東由利での住民説明会とナラティブブック活用", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "見て、触って、納得！", "img": true, "cast": [3, 1, 0]}, {"n": 32, "vid": "8Xk_GgwOipA", "sub": "医療従事者・学生に向けた医療MaaS説明会の実施", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "画面越しでもあたたかい", "img": true, "cast": [6, 2, 0]}, {"n": 33, "vid": "673pzcI54RY", "sub": "秋田県医師会が推進する「秋田県モデル」の概要", "guest": "伊藤 伸一氏 (秋田県医師会 副会長)", "title": "魔法の杖じゃないけれど", "img": true, "cast": [5, 0]}, {"n": 34, "vid": "fzCnR6C7hyc", "sub": "地域医療の持続に向けた高齢者へのデジタル支援", "guest": "伊藤 伸一氏 (秋田県医師会 副会長)", "title": "押すのはひとつだけ", "img": true, "cast": [3, 1, 0]}, {"n": 35, "vid": "kP5Huw1BA_I", "sub": "冬季の通院困難解消と慢性疾患の定期受診", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "吹雪の日はこたつから", "img": true, "cast": [3, 0]}, {"n": 36, "vid": "nSIEenc2P7U", "sub": "藤里町での行政・専門職向け説明会と衛星通信の活用", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "山奥でもつながる！", "img": true, "cast": [2, 1, 0]}, {"n": 37, "vid": "XL9XN6mPPSc", "sub": "イオンモール秋田店での車両展示と市民啓発活動", "guest": "佐藤 大祐氏 (診療看護師⧸NP)", "title": "働く車、大集合！", "img": true, "cast": [6, 1, 2]}, {"n": 38, "vid": "Vtk_jUD1GBM", "sub": "健康フェア医療Maas体験(ALVE)における車両紹介", "guest": "工藤 尚也氏 (診療看護師⧸NP)", "title": "救急車とどう違うの？", "img": true, "cast": [6, 5, 1]}, {"n": 39, "vid": "zzEDmbCQMJk", "sub": "医学部創立50周年記念式典での展示と市民の反応", "guest": "山岡氏 (秋田大学 医療DXセンター)", "title": "うちの町にも来るの？", "img": true, "cast": [3, 4, 1]}, {"n": 40, "vid": "JRcC49oFIwM", "sub": "秋田市健康フォーラム(ALVE)での相談会の実施", "guest": "山本 浩史氏 (秋田大学 医療DXセンター)", "title": "画面越しの握手", "img": true, "cast": [3, 0]}, {"n": 41, "vid": "J7nGcKfKPwg", "sub": "日本遠隔医療学会(長崎)参加報告と遠隔医療の未来", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "第4の医療ってなに？", "img": true, "cast": [6, 2, 0]}, {"n": 42, "vid": "Ys3m6bHjxbk", "sub": "複数診療科受診における医療MaaSのメリットと負担軽減", "guest": "山本 浩史氏 (秋田大学 医療DXセンター)", "title": "一日仕事だった通院が", "img": true, "cast": [3, 1, 0]}, {"n": 43, "vid": "PrMsPaGJAE8", "sub": "プログラム医療機器について", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "アプリが医療機器！？", "img": true, "cast": [5, 0]}, {"n": 44, "vid": "QeYMUvZKU_k", "sub": "秋田県由利本荘市西目地区で医療MaaSを体験会を開催", "guest": "秋田県由利本荘市西目地区参加者", "title": "ご近所さんと体験会", "img": true, "cast": [3, 1, 0]}, {"n": 45, "vid": "Y7LlALd1nUY", "sub": "実際の患者さんが語る医療MaaS", "guest": "医療MaaS(マース)の患者さん", "title": "みんなにも勧めたい！", "img": true, "cast": [3, 4, 1]}, {"n": 46, "vid": "MkxVtZo9MBM", "sub": "ツルツル路面で転ぶ前に！『今日は行かない』という通院の選択", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "今日は行かない勇気", "img": true, "cast": [3, 0]}, {"n": 47, "vid": "DqGdLGgq1IE", "sub": "雪道の長距離運転におさらば！「往復2時間」が「徒歩5分」になる魔法", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "往復2時間が徒歩5分に", "img": true, "cast": [3, 0]}, {"n": 48, "vid": "tMt7Uu8fQWo", "sub": "待合室で風邪をもらわない。流行期の『スマホ受診』のススメ", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "見えないマスクで受診", "img": true, "cast": [5, 0]}, {"n": 49, "vid": "TPQVgRc06uQ", "sub": "看護師さんが持っているタブレットが『ドクター』に変わる時", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "タブレットが先生に！", "img": true, "cast": [1, 0, 3]}, {"n": 50, "vid": "K6rP6QtFNOQ", "sub": "春先の『気温ジェットコースター』にご用心！自宅データで守る血管の健康", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "春の寒暖差にご用心！", "img": true, "cast": [3, 0]}, {"n": 51, "vid": "os3Ue_Vn6YY", "sub": "秋田の春は『スギ』との戦い！花粉症の薬、並ばずにもらいませんか？", "guest": "岡﨑 光洋氏 (秋田大学 医療DXセンター)", "title": "ティッシュの山になる前に", "img": true, "cast": [5, 0]}, {"n": 52, "vid": "4WZuD0xTMs8", "sub": "秋県横手市のSUMAMO(スマモ)とは？", "guest": "細谷拓真先生(在宅オンライン医療センター)", "title": "今日の先生は本物！", "img": true, "cast": [3, 1, 0]}];
-const CHARS = [{"name": "医師", "animal": "秋田犬", "desc": "白衣と聴診器。穏やかで落ち着いた丁寧語。", "say": "ふむ、なるほど", "img": "chars/c1.jpg", "face": "chars/f1.jpg"}, {"name": "看護師", "animal": "うさぎ", "desc": "ナースキャップとピンクの制服。はつらつとして気配り上手。", "say": "確認しますね！", "img": "chars/c2.jpg", "face": "chars/f2.jpg"}, {"name": "研修医", "animal": "ひよこ", "desc": "大きめの白衣と名札。まじめで緊張しがち。", "say": "えっと…", "img": "chars/c3.jpg", "face": "chars/f3.jpg"}, {"name": "患者（お年寄り）", "animal": "たぬき", "desc": "袖なしベストに杖。愛嬌があり、秋田弁で話す。", "say": "んだんだ", "img": "chars/c4.jpg", "face": "chars/f4.jpg"}, {"name": "患者（妊婦さん）", "animal": "三毛猫", "desc": "ゆったりしたワンピース。おだやかで少し心配性。", "say": "〜なんですけど…", "img": "chars/c5.jpg", "face": "chars/f5.jpg"}, {"name": "患者（若い人）", "animal": "シマリス", "desc": "パーカーとスマホ。気だるそうでマイペース。", "say": "まあ、いいけど", "img": "chars/c6.jpg", "face": "chars/f6.jpg"}, {"name": "学生", "animal": "かわうそ", "desc": "リュックとノート。好奇心いっぱいで元気。", "say": "教えてください！", "img": "chars/c7.jpg", "face": "chars/f7.jpg"}];
+const CHARS = [{"name": "医師", "animal": "秋田犬", "desc": "白衣と聴診器。穏やかで落ち着いた丁寧語。", "say": "ふむ、なるほど", "img": "chars/c1.avif", "face": "chars/f1.avif"}, {"name": "看護師", "animal": "うさぎ", "desc": "ナースキャップとピンクの制服。はつらつとして気配り上手。", "say": "確認しますね！", "img": "chars/c2.avif", "face": "chars/f2.avif"}, {"name": "研修医", "animal": "ひよこ", "desc": "大きめの白衣と名札。まじめで緊張しがち。", "say": "えっと…", "img": "chars/c3.avif", "face": "chars/f3.avif"}, {"name": "患者（お年寄り）", "animal": "たぬき", "desc": "袖なしベストに杖。愛嬌があり、秋田弁で話す。", "say": "んだんだ", "img": "chars/c4.avif", "face": "chars/f4.avif"}, {"name": "患者（妊婦さん）", "animal": "三毛猫", "desc": "ゆったりしたワンピース。おだやかで少し心配性。", "say": "〜なんですけど…", "img": "chars/c5.avif", "face": "chars/f5.avif"}, {"name": "患者（若者）", "animal": "シマリス", "desc": "パーカーとスマホ。気だるそうでマイペース。", "say": "まあ、いいけど", "img": "chars/c6.avif", "face": "chars/f6.avif"}, {"name": "学生", "animal": "かわうそ", "desc": "リュックとノート。好奇心いっぱいで元気。", "say": "教えてください！", "img": "chars/c7.avif", "face": "chars/f7.avif"}];
 let cur = 0, auto = true, player = null, ready = false;
 const $ = id => document.getElementById(id);
+// 画像の右クリックメニュー（「名前を付けて画像を保存」）とドラッグでの保存を無効にする
+document.addEventListener("contextmenu", ev=>{ if(ev.target.closest("img")) ev.preventDefault(); });
+document.addEventListener("dragstart", ev=>{ if(ev.target.closest("img")) ev.preventDefault(); });
+// AVIF を表示できない古いブラウザでは、同名の .jpg に差し替える
+document.addEventListener("error", ev=>{
+  const t=ev.target; if(t.tagName==="IMG" && /\.avif$/.test(t.src)) t.src=t.src.replace(/\.avif$/,".jpg");
+}, true);
 
 function render(){
   $("grid").innerHTML = EPS.map((e,i)=>`
     <button class="card${i===cur?' cur':''}" data-i="${i}">
-      ${e.img?`<img loading="lazy" src="thumb/ep${String(e.n).padStart(2,'0')}.jpg" alt="">`:''}
+      ${e.img?`<img loading="lazy" src="thumb/ep${String(e.n).padStart(2,'0')}.avif" alt="">`:''}
       <div class="t"><div class="n">第${e.n}回</div><div class="ti">${e.title||e.sub}</div></div>
     </button>`).join("");
 }
@@ -121,16 +176,16 @@ function show(i, play=true){
   const st=$("st"); st.textContent="";
   const tt=document.createElement("span"); tt.className="tt"; tt.textContent=`第${e.n}回　${e.sub}`; tt.title=tt.textContent; st.appendChild(tt);
   const g=document.createElement("small"); g.textContent=e.guest?`ゲスト：${e.guest}`:"\u00a0"; g.title=e.guest||""; st.appendChild(g);
-  const d=document.createElement("div"); d.className="cast"; st.appendChild(d);
+  const d=$("cast"); d.textContent="";
   if(e.cast && e.cast.length){
     d.append("登場：");
     e.cast.forEach(k=>{ const b=document.createElement("button"); b.dataset.ch=k;
       const im=document.createElement("img"); im.src=CHARS[k].face; im.alt="";
-      b.append(im, CHARS[k].animal); d.appendChild(b); });
+      b.title=`${CHARS[k].animal}（${CHARS[k].name}）`; b.append(im); d.appendChild(b); });
   }
   const ci = $("ci");
   ci.style.display = e.img ? "" : "none";
-  if(e.img){ ci.src = `img/ep${String(e.n).padStart(2,'0')}.jpg`; ci.alt = e.title||""; }
+  if(e.img){ ci.src = `img/ep${String(e.n).padStart(2,'0')}.avif`; ci.alt = e.title||""; }
   document.querySelectorAll(".card").forEach((c,k)=>c.classList.toggle("cur",k===cur));
   requestAnimationFrame(()=>centerCur(first?"auto":"smooth"));
   if(ready){ play ? player.loadVideoById(e.vid) : player.cueVideoById(e.vid); }
@@ -143,7 +198,6 @@ document.addEventListener("click",ev=>{
 $("prev").onclick = ()=>show(cur-1);
 $("next").onclick = ()=>show(cur+1);
 $("auto").onclick = ()=>{auto=!auto; $("auto").classList.toggle("on",auto); $("auto").textContent="連続再生："+(auto?"ON":"OFF");};
-$("aud").onclick = ()=>{const a=$("pl").classList.toggle("audio"); $("aud").classList.toggle("on",a); $("aud").textContent="音声のみ："+(a?"ON":"OFF");};
 
 $("avs").innerHTML = CHARS.map((_,k)=>`<img src="${CHARS[k].face}" alt="">`).join("");
 $("chars").innerHTML = CHARS.map((c,k)=>`
